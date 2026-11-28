@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guest Review Insights · Azzurro Hotels</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="top-inner">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">A</div>
+      <div>
+        <h1>Guest Review Insights</h1>
+        <p class="sub">Azzurro Hotels · what guests are saying on Booking.com</p>
+      </div>
+    </div>
+    <div class="updated">
+      <span id="updatedText">Loading…</span>
+      <button id="refreshBtn" class="btn ghost" title="Check Booking.com for new reviews (opens a Chrome window for a few minutes)">↻ Check for new reviews</button>
+    </div>
+  </div>
+</header>
+
+<section class="filters" aria-label="Filters">
+  <div class="filters-inner">
+    <label class="field">
+      <span>Property</span>
+      <select id="fProperty"><option value="">All four properties</option></select>
+    </label>
+    <div class="field">
+      <span>Time period</span>
+      <div class="seg" id="fRange" role="group" aria-label="Time period">
+        <button data-r="week" class="on">This week</button>
+        <button data-r="30">Last 30 days</button>
+        <button data-r="90">Last 90 days</button>
+        <button data-r="all">All time</button>
+        <button data-r="custom">Custom</button>
+      </div>
+    </div>
+    <div class="field custom" id="customDates" hidden>
+      <span>From – To</span>
+      <div class="dates"><input type="date" id="fFrom"><b>–</b><input type="date" id="fTo"></div>
+    </div>
+  </div>
+</section>
+
+<main>
+  <div id="banner" class="banner" hidden></div>
+
+  <!-- Weekly KPIs -->
+  <section class="kpis" aria-label="This week at a glance">
+    <article class="card kpi main">
+      <h2>Average rating this week</h2>
+      <div class="big" id="kpiAvg">–</div>
+      <div class="delta" id="kpiDelta"></div>
+      <p class="note" id="kpiWeekRange"></p>
+    </article>
+    <article class="card kpi">
+      <h2>Reviews this week</h2>
+      <div class="big sm" id="kpiCount">–</div>
+      <p class="note" id="kpiCountNote"></p>
+    </article>
+    <article class="card kpi">
+      <h2>Unhappy guests this week</h2>
+      <div class="big sm" id="kpiNeg">–</div>
+      <p class="note" id="kpiNegNote"></p>
+    </article>
+    <article class="card kpi">
+      <h2>Rating, last 30 days</h2>
+      <div class="big sm" id="kpi30">–</div>
+      <p class="note" id="kpi30Note"></p>
+    </article>
+  </section>
+
+  <section class="card insight" aria-label="Key insights">
+    <div class="insight-head">
+      <span class="spark" aria-hidden="true">✦</span>
+      <h2>Key insights</h2>
+    </div>
+    <div class="insight-cols">
+      <div><h3>This week</h3><ul id="insWeek"></ul></div>
+      <div><h3 id="insPeriodTitle">Selected period</h3><ul id="insPeriod"></ul></div>
+    </div>
+  </section>
+
+  <!-- Property breakdown -->
+  <section class="card" aria-label="Property breakdown">
+    <div class="card-head">
+      <h2>Property by property</h2>
+      <p class="hint">Ratings are Booking.com scores out of 10. Click a property to filter the whole page.</p>
+    </div>
+    <div class="table-wrap">
+      <table class="props">
+        <thead>
+          <tr><th>Property</th><th>This week</th><th>Last week</th><th>Change</th><th>Selected period</th><th>Reviews</th><th>Unhappy guests</th><th>Most common complaint</th></tr>
+        </thead>
+        <tbody id="propRows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <div class="grid2">
+    <section class="card" aria-label="Sentiment trend">
+      <div class="card-head">
+        <h2>Positive &amp; negative reviews over time</h2>
+        <p class="hint">Reviews per week. Positive = score 8+, negative = score 6 or below.</p>
+      </div>
+      <div id="trendChart" class="chart"></div>
+      <div class="legend">
+        <span><i class="dot pos"></i>Positive</span><span><i class="dot neu"></i>In between</span><span><i class="dot neg"></i>Negative</span><span><i class="line"></i>Average rating</span>
+      </div>
+    </section>
+
+    <section class="card" aria-label="Rating distribution">
+      <div class="card-head">
+        <h2>How guests rate their stay</h2>
+        <p class="hint">Number of reviews in each score band.</p>
+      </div>
+      <div id="distChart" class="dist"></div>
+    </section>
+  </div>
+
+  <div class="grid2">
+    <section class="card" aria-label="Top issues">
+      <div class="card-head">
+        <h2>What guests complain about</h2>
+        <p class="hint" id="issueHint">Share of negative reviews that mention each topic. Click a topic to read those reviews.</p>
+      </div>
+      <div id="issueBars" class="bars"></div>
+    </section>
+    <section class="card" aria-label="Top praise">
+      <div class="card-head">
+        <h2>What guests love</h2>
+        <p class="hint" id="praiseHint">Share of positive reviews that mention each topic.</p>
+      </div>
+      <div id="praiseBars" class="bars good"></div>
+    </section>
+  </div>
+
+  <!-- Feed -->
+  <section class="card" id="feedCard" aria-label="Review feed">
+    <div class="card-head row">
+      <div>
+        <h2>Review feed</h2>
+        <p class="hint" id="feedCount"></p>
+      </div>
+      <div class="feed-tools">
+        <input type="search" id="fSearch" placeholder="Search reviews…" aria-label="Search reviews">
+        <select id="fSent" aria-label="Sentiment">
+          <option value="">All sentiments</option>
+          <option value="positive">Positive</option>
+          <option value="neutral">In between</option>
+          <option value="negative">Negative</option>
+        </select>
+        <select id="fTopic" aria-label="Topic"><option value="">All topics</option></select>
+        <select id="fSort" aria-label="Sort">
+          <option value="newest">Newest first</option>
+          <option value="lowest">Lowest score first</option>
+          <option value="highest">Highest score first</option>
+        </select>
+      </div>
+    </div>
+    <div id="feed" class="feed"></div>
+    <div class="more"><button id="moreBtn" class="btn" hidden>Show more reviews</button></div>
+  </section>
+</main>
+
+<footer>
+  <p>Data collected from public Booking.com guest reviews. Topics are detected from review wording and are a guide, not a verdict — open the reviews to confirm.
+  <a href="#" id="aboutLink">How are topics and sentiment worked out?</a></p>
+</footer>
+
+<dialog id="about">
+  <h3>How this works</h3>
+  <ul>
+    <li><b>Rating</b> is the Booking.com score (out of 10) each guest gave.</li>
+    <li><b>Positive</b> review: score 8 or above. <b>Negative</b>: 6 or below. Everything else is "in between".</li>
+    <li><b>Topics</b> (cleanliness, check-in, staff, noise…) are found by matching keywords. Complaints are read from the guest's "disliked" box; praise from the "liked" box.</li>
+    <li>A topic mention shows <em>that guests talked about it</em>, not how bad it was. Always open a few reviews.</li>
+    <li>Weeks run Monday to Sunday. Small weeks (only a few reviews) can swing a lot, so we show the review count next to every average.</li>
+  </ul>
+  <form method="dialog"><button class="btn">Got it</button></form>
+</dialog>
+
+<script src="app.js"></script>
+</body>
+</html>

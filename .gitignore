@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+.venv/
+data/debug/
+data/full_run.log
+data/*.db-journal
+.claude/settings.local.json
+.env
+data/full_run2.log
+.vercel/
+
+.vercel
